@@ -10,7 +10,7 @@ struct Plugin {
  std::array<Midi,1024> pending{};
  int pendingCount=0;
  struct State { std::uint32_t magic=0x42535331,version=1;float values[Count]{};char name[24]{}; } state;
- legacy::Rect rect{0,0,660,1080};
+ legacy::Rect rect{0,0,800,1240};
  char preset[24]="Studio Bass";
  void* editor=nullptr;
  explicit Plugin(legacy::Dispatch callback);

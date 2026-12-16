@@ -1,0 +1,6 @@
+// Photorealistic original instrument views embedded directly in Bass.dll.
+101 RCDATA "@CMAKE_CURRENT_SOURCE_DIR@/assets/classic.png"
+102 RCDATA "@CMAKE_CURRENT_SOURCE_DIR@/assets/five.png"
+103 RCDATA "@CMAKE_CURRENT_SOURCE_DIR@/assets/six.png"
+104 RCDATA "@CMAKE_CURRENT_SOURCE_DIR@/assets/fretless.png"
+105 RCDATA "@CMAKE_CURRENT_SOURCE_DIR@/assets/upright.png"

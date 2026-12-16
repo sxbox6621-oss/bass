@@ -58,9 +58,9 @@ int main(int argc,char**argv){
  #if defined(_WIN32)
  require((e->flags&HasEditor)!=0,"editor flag");
  HWND parent=CreateWindowExA(0,"STATIC","Bass test host",WS_OVERLAPPEDWINDOW,
-   0,0,1100,700,nullptr,nullptr,GetModuleHandleA(nullptr),nullptr);
+   0,0,1270,850,nullptr,nullptr,GetModuleHandleA(nullptr),nullptr);
  require(parent!=nullptr,"native test parent");
- Rect* rect=nullptr;require(e->dispatcher(e,EditGetRect,0,0,&rect,0)==1&&rect&&rect->right==1080,"editor bounds");
+ Rect* rect=nullptr;require(e->dispatcher(e,EditGetRect,0,0,&rect,0)==1&&rect&&rect->right==1240&&rect->bottom==800,"editor bounds");
  require(e->dispatcher(e,EditOpen,0,0,parent,0)==1,"open editor");
  e->dispatcher(e,EditIdle,0,0,nullptr,0);RedrawWindow(parent,nullptr,nullptr,RDW_INVALIDATE|RDW_ALLCHILDREN|RDW_UPDATENOW);
  e->dispatcher(e,EditClose,0,0,nullptr,0);DestroyWindow(parent);

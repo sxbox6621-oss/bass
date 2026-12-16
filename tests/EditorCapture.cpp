@@ -36,7 +36,7 @@ int main(int argc,char** argv){
  Rect* bounds=nullptr;
  require(effect->dispatcher(effect,EditGetRect,0,0,&bounds,0)==1&&bounds,"editor bounds");
  const int width=bounds->right-bounds->left,height=bounds->bottom-bounds->top;
- require(width==1080&&height==660,"expected native editor dimensions");
+ require(width==1240&&height==800,"expected native editor dimensions");
  HWND parent=CreateWindowExW(0,L"STATIC",L"Bass screenshot host",WS_OVERLAPPEDWINDOW,
    0,0,width+30,height+50,nullptr,nullptr,GetModuleHandleW(nullptr),nullptr);
  require(parent!=nullptr,"create host window");
@@ -60,12 +60,13 @@ int main(int argc,char** argv){
  // the same mouse messages a host sends. No reconstruction or mock-up is used.
  SendMessageW(editor,WM_PRINTCLIENT,reinterpret_cast<WPARAM>(target),PRF_CLIENT);
  for(int page=0;page<7;++page){
-  const int y=100+page*51;
-  SendMessageW(editor,WM_LBUTTONDOWN,MK_LBUTTON,MAKELPARAM(85,y));
-  SendMessageW(editor,WM_LBUTTONUP,0,MAKELPARAM(85,y));
+  const int x=18+page*173+82,y=81;
+  SendMessageW(editor,WM_LBUTTONDOWN,MK_LBUTTON,MAKELPARAM(x,y));
+  SendMessageW(editor,WM_LBUTTONUP,0,MAKELPARAM(x,y));
   SendMessageW(editor,WM_PRINTCLIENT,reinterpret_cast<WPARAM>(target),PRF_CLIENT);
-  require(GetPixel(target,1,100)==RGB(18,24,28),"rendered background");
-  require(GetPixel(target,25,y)==RGB(46,72,70),"selected navigation tab");
+  require(GetPixel(target,1,100)==RGB(16,19,22),"rendered background");
+  require(GetPixel(target,18+page*173+9,y)==RGB(53,44,32),"selected navigation tab");
+  COLORREF body=GetPixel(target,230,315);require(GetRValue(body)>GetBValue(body)+30,"original bass raster rendered");
   SelectObject(target,original); // GDI bitmaps must not be selected while converting.
   {
    Gdiplus::Bitmap image(bitmap,nullptr);
@@ -74,6 +75,23 @@ int main(int argc,char** argv){
    require(image.Save(file.c_str(),&png,nullptr)==Gdiplus::Ok,"encode PNG");
    std::printf("Captured editor tab %d (%dx%d)\n",page+1,width,height);
   }
+  SelectObject(target,bitmap);
+ }
+ // Confirm rendered asset changes with actual model selection and save extra instrument previews.
+ const int modelIndices[]={4,5,8,10};
+ const wchar_t* modelFiles[]={L"08-modern-five.png",L"09-deep-six.png",L"10-fretless.png",L"11-upright.png"};
+ SendMessageW(editor,WM_LBUTTONDOWN,MK_LBUTTON,MAKELPARAM(100,81));
+ SendMessageW(editor,WM_LBUTTONUP,0,MAKELPARAM(100,81));
+ SendMessageW(editor,WM_PRINTCLIENT,reinterpret_cast<WPARAM>(target),PRF_CLIENT);
+ for(int i=0;i<4;++i){
+  int index=modelIndices[i],cx=29+(index%6)*198+88,cy=519+(index/6)*77+30;
+  SendMessageW(editor,WM_LBUTTONDOWN,MK_LBUTTON,MAKELPARAM(cx,cy));
+  SendMessageW(editor,WM_LBUTTONUP,0,MAKELPARAM(cx,cy));
+  SendMessageW(editor,WM_PRINTCLIENT,reinterpret_cast<WPARAM>(target),PRF_CLIENT);
+  require(std::abs(effect->getParameter(effect,bass::Model)-float(index)/11.f)<.001f,"model selection updated real parameter");
+  SelectObject(target,original);
+  {Gdiplus::Bitmap image(bitmap,nullptr);auto file=destination/modelFiles[i];
+   require(image.Save(file.c_str(),&png,nullptr)==Gdiplus::Ok,"save instrument preview");}
   SelectObject(target,bitmap);
  }
  SelectObject(target,original);DeleteObject(bitmap);DeleteDC(target);ReleaseDC(editor,screen);

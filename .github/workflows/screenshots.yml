@@ -5,6 +5,8 @@ on:
     paths:
       - 'src/EditorWin.cpp'
       - 'src/Engine.h'
+      - 'src/BassAssets.rc.in'
+      - 'assets/*.png'
       - 'src/Plugin.cpp'
       - 'tests/EditorCapture.cpp'
       - 'CMakeLists.txt'
@@ -28,12 +30,12 @@ jobs:
         run: cmake -S . -B build -A x64
       - name: Build the real plug-in and screenshot host
         run: cmake --build build --config Release --target Bass EditorCapture
-      - name: Render all seven pages
+      - name: Render all seven pages and four model views
         run: |
           & .\build\Release\EditorCapture.exe .\build\Release\Bass.dll .\docs\screenshots
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           $images = @(Get-ChildItem docs/screenshots/*.png)
-          if ($images.Count -ne 7) { throw "Expected seven editor screenshots" }
+          if ($images.Count -ne 11) { throw "Expected eleven editor screenshots" }
       - uses: actions/upload-artifact@v4
         with:
           name: Bass-Editor-Screenshots

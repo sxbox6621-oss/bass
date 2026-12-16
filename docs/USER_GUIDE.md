@@ -6,19 +6,19 @@
 
 Download the latest successful build from the [Actions page](https://github.com/sxbox6621-oss/bass/actions/workflows/build.yml). Extract the archive and copy only `Bass.dll` (Windows x64) or `Bass.so` (Linux x64) to your DAW's configured legacy plug-in scan path. Rescan and look for **Bass**, listed with the generic vendor identifier **Independent**. Choose an instrument track, set its input to your keyboard/controller or a MIDI region, and route its stereo output to a mixer channel.
 
-The native Windows editor is 1080 × 660 pixels. On Linux, use the host's parameter editor. There is no standalone application.
+The native Windows editor is 1240 × 800 pixels. On Linux, use the host's parameter editor. There is no standalone application.
 
 ### Quick-start workflow
 
 1. Choose a family at the top of the editor, or select a starting preset.
 2. On **Performance**, select Finger, Pick or Slap; adjust force and pluck position.
 3. On **Strings**, choose the playable range, winding, age and other string behavior.
-4. On **Pickups**, select pickup types, drag the pickups in the instrument view, and adjust blend and tone.
+4. On **Pickups**, select pickup types, drag the virtual pickup position markers in the instrument view, and adjust blend and tone.
 5. On **Effects**, choose an amp/cabinet and adjust drive, compression or EQ.
 6. Play notes from MIDI or the on-screen keyboard. Watch the output meter; adjust Output if needed.
 7. Use **Grooves** to preview a built-in pattern at the selected internal tempo.
 
-Click a menu to select discrete options, click a toggle to switch it, and click-drag a continuous control horizontally or vertically to alter it. You can drag the pluck marker and pickup shapes directly. Most sound-design choices affect new notes; retrigger the note to hear excitation changes.
+The model view has five original visual instrument families. The string-count and model selections update the visible artwork; changing pickups moves a virtual DSP marker rather than the photographed pickup hardware. Click a menu to select discrete options, click a toggle to switch it, and drag the rotary controls horizontally or vertically to alter them. The Performance/Pickups pages have draggable virtual-position markers on the original instrument image; the photographed hardware does not move. Most sound-design choices affect new notes; retrigger the note to hear excitation changes.
 
 ## 2. Bass families and starting presets
 
@@ -46,7 +46,7 @@ Model picker selection in the native editor sets the string count and fretless s
 | Studio Bass | Default instrument and signal path |
 | Warm Vintage | Darker tone, tube amp, bridge pickup off |
 | Bright Pick | Offset Dual, pick, stronger attack and fully open tone |
-| Funk Slap | Modern Five model, slap, stronger attack and compression; preset does not automatically change string count |
+| Funk Slap | Modern Five model, five strings, slap, stronger attack and compression |
 | Deep Fretless | Fretless Studio, fretless switch, moderated tone, longer glide |
 | Clean DI | Direct amp/cabinet, no drive or compression |
 

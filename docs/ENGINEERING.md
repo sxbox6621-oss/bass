@@ -21,9 +21,9 @@ flowchart LR
 | `src/Engine.h` | Parameter definitions, model descriptors, note allocation/excitation, damped resonators, MIDI, previews and signal processing |
 | `src/LegacyABI.h` | Minimal independent legacy plug-in interface structures and enums |
 | `src/Plugin.h`, `src/Plugin.cpp` | Host callbacks, entry point, MIDI event buffer, state chunk, plug-in metadata |
-| `src/EditorWin.cpp` | Embedded GDI editor, model/preset menus, per-page controls, instrument diagram, draggable geometry and keyboard |
+| `src/EditorWin.cpp` | Embedded GDI/GDI+ editor, model/preset menus, hardware-style rotary controls, original embedded raster instruments, draggable markers and keyboard |
 | `tests/HostSmoke.cpp` | Cross-platform host harness that loads compiled plug-in and exercises audio, MIDI, state and Windows editor lifecycle |
-| `tests/EditorCapture.cpp` | Windows host harness that embeds the actual editor and saves each page as a PNG using its native painting path |
+| `tests/EditorCapture.cpp` | Windows host harness that embeds the actual editor and saves each page plus four additional model previews as PNGs using its native painting path |
 | `CMakeLists.txt` | C++17 build targets and CTest registration |
 | `.github/workflows/build.yml` | Windows and Linux x64 CI builds, smoke tests and binary uploads |
 | `.github/workflows/screenshots.yml` | Windows screenshot capture, artifact upload and publication to the repository |
@@ -90,7 +90,7 @@ The EQ uses two one-pole filters with nominal crossover frequencies 150 Hz and 1
 - Parameter values: 39 atomically accessed normalized floats, clamped 0–1. Host reads and writes by zero-based index. Discrete step quantization is defined by the spec table.
 - Host automation: UI sends begin/edit/end automation notifications; groove preview is marked nonautomatable.
 - Session state: fixed-size versioned chunk with magic `0x42535331`, version 1, 39 float values, 24-byte program name (188 bytes with the current structure). Groove preview is saved/restored as off. Unknown size, magic or version is rejected.
-- GUI: GDI child window 1080 × 660, custom double-buffered painting, regular timer refresh, peak and current-note atomics, and mouse interactions. All screenshots are rendered by this same paint path.
+- GUI: GDI/GDI+ child window 1240 × 800, custom double-buffered painting, regular timer refresh, peak and current-note atomics, and mouse interactions. All screenshots are rendered by this same paint path. Five transparent original photorealistic instrument images are embedded as DLL resources, decoded via GDI+, and selected according to string count and model family. The virtual-position overlays control the DSP, not a physical movement of photographed hardware.
 
 ## Reproducible tests
 
@@ -110,7 +110,7 @@ The local Linux host test passed, as did the initial [Windows and Linux GitHub w
 
 ## Screenshot methodology
 
-The screenshot host loads the built Windows DLL via the same legacy entry point, creates a host window, calls the plug-in's editor-open operation, and finds the actual embedded child. It selects each of the seven navigation tabs using the editor's standard mouse message path and sends `WM_PRINTCLIENT` to draw the real interface into a 1080 × 660 bitmap. It verifies expected background and selected-tab pixels and encodes the image as PNG via Windows GDI+. The workflow uploads the gallery as an Actions artifact and commits the seven PNGs to `docs/screenshots/` on main.
+The screenshot host loads the built Windows DLL via the same legacy entry point, creates a host window, calls the plug-in's editor-open operation, and finds the actual embedded child. It selects each of the seven navigation tabs and four additional instrument models using the editor's standard mouse message path and sends `WM_PRINTCLIENT` to draw the real interface into a 1240 × 800 bitmap. It verifies expected background and selected-tab pixels and encodes the image as PNG via Windows GDI+. The workflow uploads the gallery as an Actions artifact and commits the eleven PNGs to `docs/screenshots/` on main.
 
 Regenerate on a Windows development machine:
 
@@ -128,4 +128,4 @@ cmake --build build --config Release
 - The sub octave is synthesized, not a pitch-tracking pedal model. Amp and cabinet options are simplified nonlinear/filter stages.
 - Pattern preview has six fixed sequences, internally timed; no DAW sync, MIDI export or pattern import.
 - The editor is fixed-size and Windows-only. High-DPI behavior, screen reader support and keyboard navigation have not been qualified. Linux has only host generic controls; macOS and 32-bit builds are not provided.
-- Host compatibility and subjective sound quality require further validation in actual DAWs. VST2 is a discontinued SDK; verify applicable rights and host support for deployment. No third-party SDK or commercial instrument assets are bundled.
+- Host compatibility and subjective sound quality require further validation in actual DAWs. VST2 is a discontinued SDK; verify applicable rights and host support for deployment. No third-party SDK or commercial instrument assets are bundled. There are five shared visual instrument families, rather than 12 distinct photographs; five/six-string images are fretted even if the DSP fretless option is enabled. The artwork is generated for this project and is not a full 3D simulation.
