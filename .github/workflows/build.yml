@@ -1,0 +1,35 @@
+name: Build and test Bass
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: windows-latest
+            label: Windows-x64
+            file: build/Release/Bass.dll
+            configure: cmake -S . -B build -A x64
+          - os: ubuntu-latest
+            label: Linux-x64
+            file: build/Bass.so
+            configure: cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Configure
+        run: ${{ matrix.configure }}
+      - name: Build
+        run: cmake --build build --config Release
+      - name: Test
+        run: ctest --test-dir build -C Release --output-on-failure
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Bass-${{ matrix.label }}
+          path: ${{ matrix.file }}
+          if-no-files-found: error
