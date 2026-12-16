@@ -36,16 +36,16 @@ struct Raster {
 };
 struct Editor {
  Plugin& plugin; HWND hwnd{}; int page=0,drag=-1,oldX=0,oldY=0,preview=-1;float dragStart=0,dragScale=1;bool geometryDrag=false;
- HFONT title{},font{},small{},micro{},large{};HDC dc{};ULONG_PTR gdiToken=0;Raster images[5];bool assetsOK=false;
+ HFONT title{},font{},fontSmall{},fontMicro{},fontLarge{};HDC dc{};ULONG_PTR gdiToken=0;Raster images[5];bool assetsOK=false;
  explicit Editor(Plugin& p,HMODULE module):plugin(p){
-  title=makeFont(24,FW_SEMIBOLD);font=makeFont(17,FW_MEDIUM);small=makeFont(14,FW_NORMAL);micro=makeFont(12,FW_MEDIUM);large=makeFont(29,FW_SEMIBOLD);
+  title=makeFont(24,FW_SEMIBOLD);font=makeFont(17,FW_MEDIUM);fontSmall=makeFont(14,FW_NORMAL);fontMicro=makeFont(12,FW_MEDIUM);fontLarge=makeFont(29,FW_SEMIBOLD);
   Gdiplus::GdiplusStartupInput input;
   if(Gdiplus::GdiplusStartup(&gdiToken,&input,nullptr)==Gdiplus::Ok){
    assetsOK=true;for(int i=0;i<5;++i)assetsOK=images[i].load(module,101+i)&&assetsOK;
   }
  }
  static HFONT makeFont(int size,int weight){return CreateFontA(-size,0,0,0,weight,0,0,0,DEFAULT_CHARSET,OUT_DEFAULT_PRECIS,CLIP_DEFAULT_PRECIS,CLEARTYPE_QUALITY,DEFAULT_PITCH,"Segoe UI");}
- ~Editor(){for(auto& im:images)im.reset();if(gdiToken)Gdiplus::GdiplusShutdown(gdiToken);DeleteObject(title);DeleteObject(font);DeleteObject(small);DeleteObject(micro);DeleteObject(large);}
+ ~Editor(){for(auto& im:images)im.reset();if(gdiToken)Gdiplus::GdiplusShutdown(gdiToken);DeleteObject(title);DeleteObject(font);DeleteObject(fontSmall);DeleteObject(fontMicro);DeleteObject(fontLarge);}
  struct Hit {RECT rect;int id;};std::vector<Hit> hits;
  void hit(int x,int y,int w,int h,int id){hits.push_back({{x,y,x+w,y+h},id});}
  void rect(int x,int y,int w,int h,COLORREF c){RECT r{x,y,x+w,y+h};HBRUSH b=CreateSolidBrush(c);FillRect(dc,&r,b);DeleteObject(b);}
@@ -92,24 +92,24 @@ struct Editor {
   const auto& s=specs[p];char b[64]{};display(p,get(p),b,sizeof(b));std::string value=b;if(*s.unit){value+=" ";value+=s.unit;}
   box(x,y,w,h,RGB(29,34,38),RGB(51,58,62),9);
   if(s.steps>1){
-   text(x+15,y+7,w-30,23,s.name,dim,small);box(x+14,y+32,w-28,h-40,black,edge,5);
+   text(x+15,y+7,w-30,23,s.name,dim,fontSmall);box(x+14,y+32,w-28,h-40,black,edge,5);
    text(x+24,y+33,w-64,h-42,value.c_str(),get(p)>.5f&&s.steps==2?accent:txt,font);
-   text(x+w-39,y+33,18,h-42,s.steps==2?(get(p)>.5f?"I":"O"):"v",accent,small,DT_CENTER);hit(x,y,w,h,p);
+   text(x+w-39,y+33,18,h-42,s.steps==2?(get(p)>.5f?"I":"O"):"v",accent,fontSmall,DT_CENTER);hit(x,y,w,h,p);
   }else{
-   int d=58;knob(x+12,y+(h-d)/2,d,get(p));text(x+82,y+8,w-90,24,s.name,dim,small);
+   int d=58;knob(x+12,y+(h-d)/2,d,get(p));text(x+82,y+8,w-90,24,s.name,dim,fontSmall);
    text(x+82,y+32,w-90,30,value.c_str(),txt,title);hit(x,y,w,h,p);
   }
  }
  void callout(int x,int y,const char* label,int p,float scale,COLORREF c){
-  line(x,y+15,x,y+69,c,2);box(x-44,y-5,88,23,black,c,5);text(x-44,y-5,88,23,label,c,micro,DT_CENTER);
+  line(x,y+15,x,y+69,c,2);box(x-44,y-5,88,23,black,c,5);text(x-44,y-5,88,23,label,c,fontMicro,DT_CENTER);
   hit(x-44,y-6,88,30,200+p);hit(x-9,y+17,18,52,200+p);dragScale=scale;
  }
  void hero(){
   box(18,106,1204,371,RGB(26,29,32),edge,12);
   gradient(20,108,1200,367,RGB(47,49,49),RGB(17,19,21));
-  text(42,117,550,33,models[choice(Model,get(Model))].name,txt,large);
+  text(42,117,550,33,models[choice(Model,get(Model))].name,txt,fontLarge);
   char meta[128];std::snprintf(meta,sizeof(meta),"%d strings  /  %s  /  %s",4+choice(Strings,get(Strings)),technique[choice(Style,get(Style))],winding[choice(Winding,get(Winding))]);
-  text(650,119,547,27,meta,dim,small,DT_RIGHT);
+  text(650,119,547,27,meta,dim,fontSmall,DT_RIGHT);
   int idx=assetIndex();
   auto* im=images[idx].image.get();
   float aw=float(im->GetWidth()),ah=float(im->GetHeight()),scale=std::min(1135.f/aw,320.f/ah);
@@ -139,7 +139,7 @@ struct Editor {
    box(x,y,190,69,on?selected:panel,on?accent:edge,7);
    if(on)rect(x+3,y+7,3,55,accent);
    text(x+15,y+7,165,26,models[i].name,on?accent:txt,font);
-   text(x+15,y+35,165,22,familyHint[i],dim,small);hit(x,y,190,69,500+i);
+   text(x+15,y+35,165,22,familyHint[i],dim,fontSmall);hit(x,y,190,69,500+i);
   }
  }
  void controls(){
@@ -150,42 +150,42 @@ struct Editor {
   int count=0;while(count<12&&params[page][count]>=0)++count;
   int columns=count>5?5:count;int w=(1184-(columns-1)*10)/columns;
   for(int i=0;i<count;++i)ctl(params[page][i],29+(i%columns)*(w+10),518+(i/columns)*77,w,69);
-  if(page==5)text(34,607,1169,36,"CC1  Vibrato     |     CC64  Sustain     |     CC7 / CC11  Expression     |     Pitch bend",dim,small);
-  if(page==6)text(34,607,1169,36,"Internal groove audition - plays at the selected tempo while the DAW processes audio.",dim,small);
+  if(page==5)text(34,607,1169,36,"CC1  Vibrato     |     CC64  Sustain     |     CC7 / CC11  Expression     |     Pitch bend",dim,fontSmall);
+  if(page==6)text(34,607,1169,36,"Internal groove audition - plays at the selected tempo while the DAW processes audio.",dim,fontSmall);
  }
  void keyboard(){
   const int min=floorNote(),note=plugin.engine.lastNote.load();
   box(18,683,1204,108,RGB(24,27,29),edge,9);
-  text(30,688,130,22,"MIDI KEYBOARD",dim,micro);
-  char noteLabel[80];std::snprintf(noteLabel,sizeof(noteLabel),"Range MIDI %d-96  /  Click keys to audition",min);text(720,688,481,22,noteLabel,dim,micro,DT_RIGHT);
+  text(30,688,130,22,"MIDI KEYBOARD",dim,fontMicro);
+  char noteLabel[80];std::snprintf(noteLabel,sizeof(noteLabel),"Range MIDI %d-96  /  Click keys to audition",min);text(720,688,481,22,noteLabel,dim,fontMicro,DT_RIGHT);
   const int base=29,ww=40,y=714;int white=0;
   static constexpr bool isBlack[12]={false,true,false,true,false,false,true,false,true,false,true,false};
   for(int n=24;n<=72;++n)if(!isBlack[n%12]){
    int x=base+white++*ww;bool on=note==n;COLORREF c=on?accent:(n<min?RGB(118,121,119):RGB(232,230,213));
    box(x,y,ww-2,65,c,RGB(90,91,86),4);
    if(n>=min){line(x+3,y+2,x+ww-5,y+2,RGB(252,248,233));hit(x,y,ww-2,65,300+n);}
-   if(n%12==0){char lbl[8];std::snprintf(lbl,sizeof(lbl),"C%d",n/12-1);text(x,y+43,ww-2,20,lbl,black,micro,DT_CENTER);}
+   if(n%12==0){char lbl[8];std::snprintf(lbl,sizeof(lbl),"C%d",n/12-1);text(x,y+43,ww-2,20,lbl,black,fontMicro,DT_CENTER);}
   }
   white=0;for(int n=24;n<=72;++n){if(!isBlack[n%12]){++white;continue;}int x=base+white*ww-13;box(x,y,26,43,note==n?accent:RGB(17,21,24),RGB(8,9,10),4);line(x+3,y+2,x+22,y+2,RGB(74,77,76));if(n>=min)hit(x,y,26,43,300+n);}
  }
  void paint(HDC target){
   HDC memory=CreateCompatibleDC(target);HBITMAP bmp=CreateCompatibleBitmap(target,W,H);auto old=SelectObject(memory,bmp);dc=memory;hits.clear();
   rect(0,0,W,H,bg);gradient(0,0,W,57,RGB(37,40,43),black);line(0,56,W,56,edge);
-  text(20,7,140,42,"BASS",txt,large);text(102,11,145,34,"INSTRUMENT",dim,micro);
+  text(20,7,140,42,"BASS",txt,fontLarge);text(102,11,145,34,"INSTRUMENT",dim,fontMicro);
   char model[64]{};display(Model,get(Model),model,sizeof(model));
-  text(250,4,88,18,"MODEL",dim,micro);box(250,22,236,29,black,edge,5);text(262,23,198,27,model,txt,font);text(461,23,18,27,"v",accent,small,DT_CENTER);hit(250,22,236,29,Model);
-  text(507,4,88,18,"PRESET",dim,micro);box(507,22,245,29,black,edge,5);text(519,23,204,27,plugin.preset,txt,font);text(727,23,18,27,"v",accent,small,DT_CENTER);hit(507,22,245,29,100);
-  text(778,4,170,19,"OUTPUT LEVEL",dim,micro);
+  text(250,4,88,18,"MODEL",dim,fontMicro);box(250,22,236,29,black,edge,5);text(262,23,198,27,model,txt,font);text(461,23,18,27,"v",accent,fontSmall,DT_CENTER);hit(250,22,236,29,Model);
+  text(507,4,88,18,"PRESET",dim,fontMicro);box(507,22,245,29,black,edge,5);text(519,23,204,27,plugin.preset,txt,font);text(727,23,18,27,"v",accent,fontSmall,DT_CENTER);hit(507,22,245,29,100);
+  text(778,4,170,19,"OUTPUT LEVEL",dim,fontMicro);
   float peak=std::clamp(plugin.engine.peak.load()*2,0.f,1.f);
   for(int i=0;i<24;++i)rect(779+i*8,29,6,12,i<peak*24?(i<19?accent:RGB(226,99,69)):RGB(58,62,64));
-  text(999,6,91,34,"MASTER",dim,small);knob(1082,7,43,get(Volume),true);char volume[24];display(Volume,get(Volume),volume,sizeof(volume));std::string vol=std::string(volume)+" dB";text(1132,7,98,42,vol.c_str(),txt,font,DT_CENTER);hit(1080,4,150,48,Volume);
+  text(999,6,91,34,"MASTER",dim,fontSmall);knob(1082,7,43,get(Volume),true);char volume[24];display(Volume,get(Volume),volume,sizeof(volume));std::string vol=std::string(volume)+" dB";text(1132,7,98,42,vol.c_str(),txt,font,DT_CENTER);hit(1080,4,150,48,Volume);
   for(int i=0;i<7;++i){int x=18+i*173;bool on=page==i;box(x,65,166,32,on?selected:panel,on?accent:edge,5);
    text(x,65,166,32,tabs[i],on?accent:txt,font,DT_CENTER);if(on)rect(x+4,94,158,2,accent);hit(x,65,166,32,400+i);}
   hero();
   box(18,486,1204,188,RGB(22,26,29),edge,9);
   text(31,489,600,25,page==0?"INSTRUMENT FAMILY":tabs[page],txt,font);
-  if(page==0){text(827,490,380,24,"Choose your modeled bass",dim,small,DT_RIGHT);}
-  else{text(775,490,432,24,"Drag rotary controls to adjust  /  Click to select",dim,small,DT_RIGHT);}
+  if(page==0){text(827,490,380,24,"Choose your modeled bass",dim,fontSmall,DT_RIGHT);}
+  else{text(775,490,432,24,"Drag rotary controls to adjust  /  Click to select",dim,fontSmall,DT_RIGHT);}
   controls();keyboard();
   BitBlt(target,0,0,W,H,memory,0,0,SRCCOPY);SelectObject(memory,old);DeleteObject(bmp);DeleteDC(memory);dc=nullptr;
  }
