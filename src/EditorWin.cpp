@@ -162,6 +162,7 @@ LRESULT CALLBACK wndProc(HWND w,UINT msg,WPARAM wp,LPARAM lp){
  if(!ed)return DefWindowProcW(w,msg,wp,lp);
  switch(msg){
  case WM_PAINT:{PAINTSTRUCT ps;HDC h=BeginPaint(w,&ps);ed->paint(h);EndPaint(w,&ps);return 0;}
+ case WM_PRINTCLIENT:if(wp)ed->paint(reinterpret_cast<HDC>(wp));return 0;
  case WM_ERASEBKGND:return 1;
  case WM_LBUTTONDOWN:ed->down(GET_X_LPARAM(lp),GET_Y_LPARAM(lp));return 0;
  case WM_MOUSEMOVE:if(wp&MK_LBUTTON)ed->move(GET_X_LPARAM(lp),GET_Y_LPARAM(lp));return 0;

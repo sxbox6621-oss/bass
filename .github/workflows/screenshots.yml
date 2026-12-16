@@ -1,0 +1,54 @@
+name: Capture editor screenshots
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'src/EditorWin.cpp'
+      - 'src/Engine.h'
+      - 'src/Plugin.cpp'
+      - 'tests/EditorCapture.cpp'
+      - 'CMakeLists.txt'
+      - '.github/workflows/screenshots.yml'
+  workflow_dispatch:
+
+# Publish only generated PNGs; never modify source files in this workflow.
+permissions:
+  contents: write
+
+concurrency:
+  group: bass-editor-screenshots
+  cancel-in-progress: true
+
+jobs:
+  capture:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Configure Windows x64
+        run: cmake -S . -B build -A x64
+      - name: Build the real plug-in and screenshot host
+        run: cmake --build build --config Release --target Bass EditorCapture
+      - name: Render all seven pages
+        run: |
+          & .\build\Release\EditorCapture.exe .\build\Release\Bass.dll .\docs\screenshots
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $images = @(Get-ChildItem docs/screenshots/*.png)
+          if ($images.Count -ne 7) { throw "Expected seven editor screenshots" }
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Bass-Editor-Screenshots
+          path: docs/screenshots/*.png
+          if-no-files-found: error
+      - name: Commit the generated screenshots to main
+        if: github.ref == 'refs/heads/main'
+        shell: bash
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add docs/screenshots/*.png
+          if git diff --cached --quiet; then
+            echo "Screenshots already current."
+          else
+            git commit -m "Capture native Bass editor screenshots"
+            git push origin HEAD:main
+          fi
