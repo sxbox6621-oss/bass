@@ -1,0 +1,7 @@
+/build/
+/Bass.so
+/HostSmoke
+*.dll
+*.pdb
+*.obj
+*.o
